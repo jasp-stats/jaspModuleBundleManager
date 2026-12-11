@@ -160,7 +160,11 @@ createJaspModuleBundle <- function(moduleLib, moduleName = NULL, resultdir = './
   pkgDirs <- fs::dir_ls(moduleLib, type = 'any')
   gatherNameVersionNum <- function(pkgDir) {
     info <- getModuleInfo(pkgDir)
-    version <- if('RemoteSha' %in% names(info)) substr(info[['RemoteSha']], 1, 8) else info[['Version']]
+    isRepoRemote <- 'RemoteType' %in% names(info) &&
+      tolower(info[['RemoteType']]) %in% c('standard', 'cran', 'bioconductor', 'repository')
+    hasCommitSha <- 'RemoteSha' %in% names(info) && !isRepoRemote &&
+      !identical(unname(info[['RemoteSha']]), unname(info[['Version']]))
+    version <- if (hasCommitSha) substr(info[['RemoteSha']], 1, 8) else info[['Version']]
     name <- fs::path_file(pkgDir)
     paste(name, version, sep='_') #_ is not allowed in R pkg names
   }
