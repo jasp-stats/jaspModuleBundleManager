@@ -14,7 +14,11 @@ getOS <- function() {
 hashDir <- function(path) {
   hash <- function(x) {stringr::str_replace(openssl::sha256(x), ':', '')}
   hashFile <- function(x) {hash(file(x))}
-  files <- fs::dir_ls(path, all = TRUE, recurse = TRUE, type = 'file')
+  files <- list.files(path, all.files = TRUE, full.names = TRUE, recursive = TRUE, include.dirs = FALSE, no.. = TRUE)
+  if (length(files) > 0L) {
+    rl <- Sys.readlink(files)
+    files <- sort(files[is.na(rl) | !nzchar(rl)], method = "radix")
+  }
   hashes <- vapply(files, hashFile, character(1), USE.NAMES = FALSE)
   hash(paste0(hashes, collapse = ""))
 }
