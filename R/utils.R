@@ -14,7 +14,8 @@ getOS <- function() {
 hashDir <- function(path) {
   hash <- function(x) {stringr::str_replace(openssl::sha256(x), ':', '')}
   hashFile <- function(x) {hash(file(x))}
-  hashes <- fs::dir_map(path, all = TRUE, recurse = TRUE, type='file', fun = hashFile)
+  files <- fs::dir_ls(path, all = TRUE, recurse = TRUE, type = 'file')
+  hashes <- vapply(files, hashFile, character(1), USE.NAMES = FALSE)
   hash(paste0(hashes, collapse = ""))
 }
 
